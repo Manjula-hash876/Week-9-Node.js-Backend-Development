@@ -1,0 +1,145 @@
+// src/controllers/postController.js
+
+// In-memory data storage (Replace with database in production)
+let blogPosts = [
+  {
+    id: 1,
+    title: 'Introduction to Node.js',
+    content: 'Node.js is a powerful JavaScript runtime environment.',
+    author: 'Admin',
+    createdAt: new Date().toISOString()
+  }
+];
+
+// ----------------------------------------
+// Get All Blog Posts
+// ----------------------------------------
+const getAllPosts = (request, response) => {
+  response.status(200).json({
+    status: 'success',
+    totalPosts: blogPosts.length,
+    data: blogPosts
+  });
+};
+
+// ----------------------------------------
+// Get Single Blog Post By ID
+// ----------------------------------------
+const getPostById = (request, response) => {
+  const postId = parseInt(request.params.postId);
+
+  const existingPost = blogPosts.find(
+    (post) => post.id === postId
+  );
+
+  if (!existingPost) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  response.status(200).json({
+    status: 'success',
+    data: existingPost
+  });
+};
+
+// ----------------------------------------
+// Create New Blog Post
+// ----------------------------------------
+const createPost = (request, response) => {
+  const { title, content, author } = request.body;
+
+  // Input Validation
+  if (!title || !content || !author) {
+    return response.status(400).json({
+      status: 'error',
+      message: 'Title, content, and author are required'
+    });
+  }
+
+  const newBlogPost = {
+    id: blogPosts.length + 1,
+    title,
+    content,
+    author,
+    createdAt: new Date().toISOString()
+  };
+
+  blogPosts.push(newBlogPost);
+
+  response.status(201).json({
+    status: 'success',
+    message: 'Blog post created successfully',
+    data: newBlogPost
+  });
+};
+
+// ----------------------------------------
+// Update Existing Blog Post
+// ----------------------------------------
+const updatePost = (request, response) => {
+  const postId = parseInt(request.params.postId);
+
+  const { title, content, author } = request.body;
+
+  const existingPost = blogPosts.find(
+    (post) => post.id === postId
+  );
+
+  if (!existingPost) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  // Update only provided fields
+  existingPost.title = title || existingPost.title;
+  existingPost.content = content || existingPost.content;
+  existingPost.author = author || existingPost.author;
+
+  response.status(200).json({
+    status: 'success',
+    message: 'Blog post updated successfully',
+    data: existingPost
+  });
+};
+
+// ----------------------------------------
+// Delete Blog Post
+// ----------------------------------------
+const deletePost = (request, response) => {
+  const postId = parseInt(request.params.postId);
+
+  const postIndex = blogPosts.findIndex(
+    (post) => post.id === postId
+  );
+
+  if (postIndex === -1) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  const deletedPost = blogPosts.splice(postIndex, 1);
+
+  response.status(200).json({
+    status: 'success',
+    message: 'Blog post deleted successfully',
+    data: deletedPost[0]
+  });
+};
+
+// ----------------------------------------
+// Export Controller Functions
+// ----------------------------------------
+module.exports = {
+  getAllPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost
+};

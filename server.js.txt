@@ -1,0 +1,186 @@
+// server.js
+
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+
+// Environment Configuration
+const PORT = process.env.PORT || 3000;
+
+// -----------------------------
+// Middleware Configuration
+// -----------------------------
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// -----------------------------
+// Sample In-Memory Database
+// -----------------------------
+let blogPosts = [
+  {
+    id: 1,
+    title: 'First Blog Post',
+    content: 'Welcome to the Node.js Blog API project.',
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 2,
+    title: 'Learning Express.js',
+    content: 'Express.js makes backend development easier.',
+    createdAt: new Date().toISOString()
+  }
+];
+
+// -----------------------------
+// Health Check Route
+// -----------------------------
+app.get('/api/health', (request, response) => {
+  response.status(200).json({
+    status: 'success',
+    message: 'Server is running successfully',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// -----------------------------
+// Get All Blog Posts
+// -----------------------------
+app.get('/api/posts', (request, response) => {
+  response.status(200).json({
+    totalPosts: blogPosts.length,
+    data: blogPosts
+  });
+});
+
+// -----------------------------
+// Get Single Blog Post
+// -----------------------------
+app.get('/api/posts/:postId', (request, response) => {
+  const postId = parseInt(request.params.postId);
+
+  const foundPost = blogPosts.find(
+    (post) => post.id === postId
+  );
+
+  if (!foundPost) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  response.status(200).json({
+    status: 'success',
+    data: foundPost
+  });
+});
+
+// -----------------------------
+// Create New Blog Post
+// -----------------------------
+app.post('/api/posts', (request, response) => {
+  const { title, content } = request.body;
+
+  // Input Validation
+  if (!title || !content) {
+    return response.status(400).json({
+      status: 'error',
+      message: 'Title and content are required'
+    });
+  }
+
+  const newBlogPost = {
+    id: blogPosts.length + 1,
+    title,
+    content,
+    createdAt: new Date().toISOString()
+  };
+
+  blogPosts.push(newBlogPost);
+
+  response.status(201).json({
+    status: 'success',
+    message: 'Blog post created successfully',
+    data: newBlogPost
+  });
+});
+
+// -----------------------------
+// Update Existing Blog Post
+// -----------------------------
+app.put('/api/posts/:postId', (request, response) => {
+  const postId = parseInt(request.params.postId);
+  const { title, content } = request.body;
+
+  const existingPost = blogPosts.find(
+    (post) => post.id === postId
+  );
+
+  if (!existingPost) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  existingPost.title = title || existingPost.title;
+  existingPost.content = content || existingPost.content;
+
+  response.status(200).json({
+    status: 'success',
+    message: 'Blog post updated successfully',
+    data: existingPost
+  });
+});
+
+// -----------------------------
+// Delete Blog Post
+// -----------------------------
+app.delete('/api/posts/:postId', (request, response) => {
+  const postId = parseInt(request.params.postId);
+
+  const postIndex = blogPosts.findIndex(
+    (post) => post.id === postId
+  );
+
+  if (postIndex === -1) {
+    return response.status(404).json({
+      status: 'error',
+      message: 'Blog post not found'
+    });
+  }
+
+  const deletedPost = blogPosts.splice(postIndex, 1);
+
+  response.status(200).json({
+    status: 'success',
+    message: 'Blog post deleted successfully',
+    data: deletedPost[0]
+  });
+});
+
+// -----------------------------
+// Global Error Handling Middleware
+// -----------------------------
+app.use((error, request, response, next) => {
+  console.error('Server Error:', error.message);
+
+  response.status(500).json({
+    status: 'error',
+    message: 'Internal Server Error',
+    error:
+      process.env.NODE_ENV === 'development'
+        ? error.message
+        : undefined
+  });
+});
+
+// -----------------------------
+// Start Express Server
+// -----------------------------
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

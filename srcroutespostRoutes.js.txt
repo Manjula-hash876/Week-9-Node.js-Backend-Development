@@ -1,0 +1,54 @@
+// src/routes/postRoutes.js
+
+const express = require('express');
+
+const postController = require('../controllers/postController');
+const authenticateUser = require('../middleware/auth');
+
+const router = express.Router();
+
+// ----------------------------------------
+// Public Routes
+// ----------------------------------------
+
+// Get all blog posts
+router.get(
+  '/',
+  postController.getAllPosts
+);
+
+// Get single blog post by ID
+router.get(
+  '/:postId',
+  postController.getPostById
+);
+
+// ----------------------------------------
+// Protected Routes
+// ----------------------------------------
+
+// Create new blog post
+router.post(
+  '/',
+  authenticateUser,
+  postController.createPost
+);
+
+// Update existing blog post
+router.put(
+  '/:postId',
+  authenticateUser,
+  postController.updatePost
+);
+
+// Delete blog post
+router.delete(
+  '/:postId',
+  authenticateUser,
+  postController.deletePost
+);
+
+// ----------------------------------------
+// Export Router
+// ----------------------------------------
+module.exports = router;

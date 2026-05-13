@@ -1,0 +1,24 @@
+const errorHandler = (error, req, res, next) => {
+  // Extract status code or default to 500
+  const statusCode = error.statusCode || 500;
+
+  // Extract message safely
+  const errorMessage = error.message || 'Internal Server Error';
+
+  // Log full error for debugging (server-side only)
+  console.error('🔥 Error Log:', {
+    message: error.message,
+    stack: error.stack,
+    url: req.originalUrl,
+    method: req.method
+  });
+
+  // Send structured response to client
+  res.status(statusCode).json({
+    success: false,
+    statusCode: statusCode,
+    message: errorMessage
+  });
+};
+
+module.exports = errorHandler;

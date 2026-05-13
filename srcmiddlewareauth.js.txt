@@ -1,0 +1,57 @@
+const jwt = require('jsonwebtoken');
+
+/**
+ * Middleware to authenticate user using JWT
+ * Verifies token from Authorization header
+ */
+const authenticateRequest = (req, res, next) => {
+  const authorizationHeader = req.headers.authorization;
+
+  // Check if Authorization header exists
+  if (!authorizationHeader) {
+    return res.status(401).json({
+      success: false,
+      message: 'Authorization header is missing'
+    });
+  }
+
+  // Expected format: "Bearer <token>"
+  const isBearerTokenFormat = authorizationHeader.startsWith('Bearer ');
+
+  if (!isBearerTokenFormat) {
+    return res.status(401).json({
+      success: false,
+      message: 'Authorization format must be: Bearer <token>'
+    });
+  }
+
+  // Extract token safely
+  const tokenValue = authorizationHeader.split(' ')[1];
+
+  if (!tokenValue) {
+    return res.status(401).json({
+      success: false,
+      message: 'Token not found in authorization header'
+    });
+  }
+
+  try {
+    // Verify and decode token
+    const decodedUserPayload = jwt.verify(
+      tokenValue,
+      process.env.JWT_SECRET
+    );
+
+    // Attach user info to request object
+    req.user = decodedUserPayload;
+
+    next();
+  } catch (tokenVerificationError) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid or expired authentication token'
+    });
+  }
+};
+
+module.exports = authenticateRequest;
